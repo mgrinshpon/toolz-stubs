@@ -229,3 +229,35 @@ class TestCurry:
 
         _ = assert_type(result, int)
         assert result == 7
+
+
+def test_instance_property_reduce_type():
+    """__reduce__ should keep the instance/value types in its state."""
+    from collections.abc import Callable
+
+    from toolz.functoolz import InstanceProperty
+
+    class Widget:
+        pass
+
+    def get_value(_widget: Widget) -> int:
+        return 42
+
+    prop = InstanceProperty(get_value)
+    if typing.TYPE_CHECKING:
+        _ = assert_type(
+            prop.__reduce__(),
+            tuple[
+                type[InstanceProperty[Widget, int]],
+                tuple[
+                    Callable[[Widget], int] | None,
+                    Callable[[Widget, int], None] | None,
+                    Callable[[Widget], None] | None,
+                    str | None,
+                    int | None,
+                ],
+            ],
+        )
+    callable_, state = prop.__reduce__()
+    assert callable_ is InstanceProperty
+    assert state[0] is get_value

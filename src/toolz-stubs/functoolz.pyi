@@ -28,7 +28,7 @@ _Instance = typing.TypeVar("_Instance")
 _Getter = collections.abc.Callable[[_Instance], _T]
 _Setter = collections.abc.Callable[[_Instance, _T], None]
 _Deleter = collections.abc.Callable[[_Instance], None]
-_InstancePropertyState = tuple[
+type _InstancePropertyState[_Instance, _T] = tuple[
     _Getter[_Instance, _T] | None,
     _Setter[_Instance, _T] | None,
     _Deleter[_Instance] | None,
@@ -147,9 +147,10 @@ class InstanceProperty[_Instance, _T](property):
     @typing.override
     def __reduce__(
         self,
-    ) -> tuple[type[InstanceProperty], _InstancePropertyState]:  # pyright: ignore[reportMissingTypeArgument]
-        # TODO figure out how to type this correctly
-        ...
+    ) -> tuple[
+        type[InstanceProperty[_Instance, _T]],
+        _InstancePropertyState[_Instance, _T],
+    ]: ...
 
 @typing.overload
 def instanceproperty(
